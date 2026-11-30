@@ -1,7 +1,7 @@
 // Film list for the standee. View counts and dates were checked on 2026-11-24.
 // To add a film, copy one line, change the id (the part after watch?v= in the YouTube link),
 // the title and the date. Then restart the standee (or press F5).
-// cat must match a chapter id in config.js. lang: English | Urdu | Hindi. level: Beginner | Student | Advanced.
+// cat must match a chapter id in config.js. lang: English | Urdu (Hindi is shown as Urdu). level: Beginner | Student | Advanced.
 // date: upload date YYYY-MM-DD (shown as e.g. "Sep 2026"; films from the last 12 months get a NEW tag).
 // course: true shows 'Continue on your phone'. attract: true plays the film (muted) on the idle screen.
 

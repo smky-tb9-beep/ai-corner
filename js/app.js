@@ -4,9 +4,14 @@
   const C = window.STANDEE_CONFIG, CATS = window.CATEGORIES, LOCAL = window.OFFLINE_VIDEOS || [];
   // A playlist line in videos.js ({playlist: "PL…"}) becomes one card; its episodes come from playlists.js.
   const PLS = window.PLAYLISTS || {};
-  const VIDS = (window.VIDEOS || []).map(v => {
+  // The standee shows only "Urdu": videos marked Hindi are listed as Urdu, and "in Hindi", "urdu/hindi", "#hindi" are
+  // taken out of titles on screen. cc keeps the real language so YouTube still picks the right captions.
+  const noHindi = s => String(s ?? "").replace(/\s*(?:\b(?:in|and)\s+|[\/&#]\s*)?hindi\b/gi, "")
+    .replace(/\s{2,}/g, " ").replace(/\s+([,)\]])/g, "$1").replace(/[\s|:\-–]+$/, "").trim();
+  const VIDS = (window.VIDEOS || []).map(raw => {
+    const v = { ...raw, title: noHindi(raw.title), cc: raw.lang, lang: raw.lang === "Hindi" ? "Urdu" : raw.lang };
     if (!v.playlist) return v;
-    const eps = (PLS[v.playlist] || []).map(([id, title, secs]) => ({ id, title, secs }));
+    const eps = (PLS[v.playlist] || []).map(([id, title, secs]) => ({ id, title: noHindi(title), secs }));
     if (!eps.length) { console.warn("Playlist has no saved episodes; run Add Video again for", v.playlist); return null; }
     const secs = eps.reduce((a, e) => a + e.secs, 0);
     return { ...v, id: v.playlist, thumb: eps[0].id, eps, count: eps.length, mins: Math.round(secs / 60), course: true, isPl: true };
@@ -17,7 +22,7 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pad = n => String(n).padStart(2, "0");
   const themeRgb = name => `rgb(${getComputedStyle(document.documentElement).getPropertyValue(name).trim().split(/[\s,]+/).slice(0, 3).join(",")})`;
-  const UR = { Urdu: "اردو", Hindi: "ہندی" };
+  const UR = { Urdu: "اردو" };
 
   gsap.registerPlugin(SplitText, CustomEase);
   CustomEase.create("io", "0.76,0,0.24,1");
@@ -89,7 +94,7 @@
   let fromIntro = false; let playing = false, userPaused = false, muted = false, lastTouch = Date.now(), videoStart = 0, endTl = null;
 
   const isOnline = () => online && ytReady;
-  const matchLang = v => lang === "All" || (lang === "UrHi" ? (v.lang === "Urdu" || v.lang === "Hindi") : v.lang === lang);
+  const matchLang = v => lang === "All" || v.lang === lang;
   const visible = () => isOnline() ? VIDS.filter(matchLang) : [];
   const LOCAL_CAT = { id: "__local", icon: "disk", name: "Saved on this standee", ur: "اس اسٹینڈی پر محفوظ ویڈیوز", desc: "These videos play even without an internet connection." };
   const catOf = id => id === "__local" ? LOCAL_CAT : CATS.find(c => c.id === id);
@@ -327,16 +332,10 @@
   }
   const todayLabel = () => new Date().toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 
-  // Start screen background: a still picture of the video of the day (no video playing, so no lag and no Wi-Fi use).
-  const still = $("#idleStill");
-  still.onload = () => { still.style.visibility = ""; };
-  still.onerror = () => { still.style.visibility = "hidden"; };
+  // Start screen: plain dark background (no video, no picture), with the title of the video of the day at the bottom.
   function showIdleStill() {
     const v = navigator.onLine ? videoOfDay(VIDS) : null;
-    if (!v) { still.style.visibility = "hidden"; $("#nowPlaying").innerHTML = ""; return; }
-    const id = v.thumb || v.id;
-    if (!still.src.includes(`/vi/${id}/`)) still.src = `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;   // small picture: it is blurred anyway
-    $("#nowPlaying").innerHTML = `<span class="np-k">Video of the day</span><b>${esc(v.title)}</b>`;
+    $("#nowPlaying").innerHTML = v ? `<span class="np-k">Video of the day</span><b>${esc(v.title)}</b>` : "";
   }
 
   // ---------------------------------------------------------------- HOME
@@ -351,7 +350,7 @@
     $("#seg").style.visibility = on ? "" : "hidden";
     $("#offline").style.display = on ? "none" : "block";
     const vids = visible();
-    setTxt($("#homeCount"), on ? `${totalVideos(vids).toLocaleString("en")} videos · ${{ All: "English, Urdu & Hindi", English: "English", UrHi: "Urdu & Hindi" }[lang]}` : `${LOCAL.length} saved videos`);
+    setTxt($("#homeCount"), on ? `${totalVideos(vids).toLocaleString("en")} videos · ${{ All: "English & Urdu", English: "English", Urdu: "Urdu" }[lang]}` : `${LOCAL.length} saved videos`);
 
     const f = videoOfDay(vids);
     $("#feature").innerHTML = f ? `
@@ -412,7 +411,7 @@
     const newest = items.map(v => v.date || "").sort().pop();
     const pls = items.filter(v => v.isPl).length;
     $("#chStats").innerHTML = (pls ? `<div><b>${pad(pls)}</b>Playlists</div><div><b>${totalVideos(items).toLocaleString("en")}</b>Videos</div>` : `<div><b>${pad(items.length)}</b>Videos</div>`) + `<div><b>${mins >= 600 ? Math.round(mins / 60) + " hrs" : fmtDur(mins)}</b>Watch time</div>` +
-      (desi ? `<div><b>${pad(desi)}</b>Urdu / Hindi</div>` : "") + (newest ? `<div><b>${fmtDate(newest)}</b>Latest video</div>` : "");
+      (desi ? `<div><b>${pad(desi)}</b>Urdu</div>` : "") + (newest ? `<div><b>${fmtDate(newest)}</b>Latest video</div>` : "");
     $("#chList").innerHTML = items.length ? items.map((v, i) => i === 0 ? featHtml(v) : rowHtml(v, i)).join("")
       : `<div class="empty">No videos in this chapter for the selected language.</div>`;
     $("#chScroll").scrollTop = 0;
@@ -506,7 +505,7 @@
     yt = new YT.Player("ytPlayer", {
       host: "https://www.youtube-nocookie.com", videoId: playId(v),
       playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, fs: 0, iv_load_policy: 3, disablekb: 1,
-                    cc_load_policy: C.captions ? 1 : 0, cc_lang_pref: { Hindi: "hi", Urdu: "ur" }[v.lang] || "en", hl: "en", origin: location.origin },
+                    cc_load_policy: C.captions ? 1 : 0, cc_lang_pref: { Hindi: "hi", Urdu: "ur" }[v.cc || v.lang] || "en", hl: "en", origin: location.origin },
       events: {
         onReady: e => { muted ? e.target.mute() : e.target.unMute(); e.target.setVolume(100); fitVideos(); if (screen === "player") e.target.loadVideoById(playId(current)); },
         onStateChange: onYtState, onError: onYtError,

@@ -1,7 +1,7 @@
 {
   "name": "AI Learning Corner",
   "short_name": "AI Corner",
-  "description": "Library standee: videos about artificial intelligence in English, Urdu and Hindi.",
+  "description": "Library standee: videos about artificial intelligence in English and Urdu.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",
