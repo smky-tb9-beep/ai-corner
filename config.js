@@ -16,11 +16,10 @@ window.STANDEE_CONFIG = {
   idleSeconds: 90,                        // no touch for this long → back to the idle screen
   nextVideoCountdown: 12,                 // seconds before the next video in a chapter starts
   newMonths: 12,                          // videos uploaded within this many months get a NEW tag
-  idleMaxMinutes: 20,                     // the idle screen plays every video up to this length, non-stop, on a loop
-  effects: "auto",                        // "auto" = picks the best level for this screen and steps down if it lags;
+  motion: "simple",                       // "simple" = calm, smooth fades (best for the standee); "rich" = the original showy animations
+  effects: "auto",                       // "auto" = picks the best level for this screen and steps down if it lags;
                                           // or force "full" (everything), "balanced" (no blur/glow, lighter network) or "lite" (no network, no 3D)
   videoQuality: 720,                      // stream quality asked from YouTube for the player: 480, 720 or 1080 (720 = sharp + light on Wi-Fi)
-  idleVideoQuality: 480,                  // quality of the muted start-screen loop (it sits under a tint, 480 is plenty)
   captions: true,                         // always show captions (the library is a quiet zone)
 };
 

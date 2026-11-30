@@ -13,7 +13,10 @@ window.FX = (() => {
   const weak = /Android/i.test(navigator.userAgent) || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
   const wanted = C.effects || "auto";
   const OFF = REDUCE || wanted === "off";
-  let TIER = OFF ? "lite" : wanted === "auto" ? (store.get("fxTier3") || (weak ? "lite" : "full")) : wanted;
+  // motion: "simple" (default) = calm standee mode: short fades between screens, no intro, no network, no 3D, no text effects.
+  // motion: "rich" = the original showy transitions (curtains, portals, shockwave, letter reveals), tiered by `effects`.
+  const SIMPLE = C.motion !== "rich";
+  let TIER = OFF || SIMPLE ? "lite" : wanted === "auto" ? (store.get("fxTier3") || (weak ? "lite" : "full")) : wanted;
   if (!["full", "balanced", "lite"].includes(TIER)) TIER = "balanced";
   const TUNE = {                       // canvas resolution, ms between frames, max nodes
     full:     { scale: () => Math.min(devicePixelRatio || 1, 1.5), gap: 0,  max: 150, dens: 3.2 },
@@ -481,7 +484,7 @@ window.FX = (() => {
   const splitThin = el => el._split || (el._split = SplitText.create(el, { type: "chars", charsClass: "ch" }));
   function headline(head) {
     head.classList.remove("lit");
-    if (LITE) { head.classList.add("lit"); return; }
+    if (LITE) { head.classList.add("lit"); gsap.fromTo(head, { autoAlpha: 0 }, { autoAlpha: 1, duration: .6, delay: .1, ease: "power1.out", clearProps: "opacity,visibility" }); return; }
     const thins = $$(".thin .t", head), bold = $(".bold", head), cyc = $(".cycle", head);
     const tl = gsap.timeline({ delay: .15, onComplete: () => head.classList.add("lit") });
     thins.forEach((t, i) => {
@@ -505,7 +508,13 @@ window.FX = (() => {
   function glitchTo(el, text) {
     el.dataset.text = text;
     gsap.killTweensOf(el);
-    if (LITE || el.textContent === text) { el.textContent = text; gsap.set(el, { clearProps: "opacity,visibility,transform,filter" }); return; }
+    if (el.textContent === text) { gsap.set(el, { clearProps: "opacity,visibility,transform,filter" }); return; }
+    if (LITE) {                                        // plain crossfade: opacity only, no blur
+      gsap.timeline().to(el, { autoAlpha: 0, duration: .25, ease: "power1.in" })
+        .add(() => { el.textContent = text; })
+        .to(el, { autoAlpha: 1, duration: .4, ease: "power1.out", clearProps: "opacity,visibility" });
+      return;
+    }
     gsap.timeline()
       .to(el, { autoAlpha: 0, yPercent: -18, filter: "blur(14px)", duration: .4, ease: "power2.in" })
       .add(() => { el.textContent = text; })
@@ -514,6 +523,6 @@ window.FX = (() => {
   }
 
 
-  return { get LITE() { return LITE; }, get tier() { return TIER; }, field, curtain, portal, slide, shockReveal, splitReveal, scramble, countUp, scrollFx, ambient, idleIntro,
+  return { SIMPLE, get LITE() { return LITE; }, get tier() { return TIER; }, field, curtain, portal, slide, shockReveal, splitReveal, scramble, countUp, scrollFx, ambient, idleIntro,
            boot, headline, weightWave, glitchTo };
 })();

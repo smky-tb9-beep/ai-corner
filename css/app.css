@@ -103,10 +103,9 @@ svg { display: block; }
 /* ---------- idle (start screen) ---------- */
 #idle { background: #000; cursor: pointer; }
 .idle-media { position: absolute; inset: 0; overflow: hidden; }
-/* the looping video, in its real colours (the veil darkens it behind the text) */
-.idle-media iframe, #attractPlayer { position: absolute; top: 50%; left: 50%; height: 100%; width: calc(100vh * 16 / 9);
-  transform: translate(-50%, -50%) scale(1.08);
-  border: 0; pointer-events: none; }
+/* still picture of the video of the day (the veil darkens it behind the text) */
+#idleStill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none;
+  filter: blur(22px) saturate(1.2); transform: scale(1.15); opacity: .8; }   /* static: drawn once, no animation */
 .veil { position: absolute; inset: 0; background:
   radial-gradient(70% 40% at 50% 62%, rgb(var(--accent-rgb) / .1), transparent 70%),
   linear-gradient(180deg, rgb(var(--ink-rgb) / .9) 0%, rgb(var(--ink-rgb) / .72) 30%, rgb(var(--ink-rgb) / .62) 50%, rgb(var(--ink-rgb) / .8) 72%, var(--ink) 92%); }

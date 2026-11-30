@@ -85,7 +85,7 @@
   const screens = { idle: $("#idle"), home: $("#home"), chapter: $("#chapter"), player: $("#player") };
   let screen = null, busy = false, lang = "All";
   let chapter = null, items = [], current = null, ep = 0;
-  let online = navigator.onLine, ytReady = false, yt = null, ytBooting = false, attract = null, attractIdx = 0;
+  let online = navigator.onLine, ytReady = false, yt = null, ytBooting = false;
   let fromIntro = false; let playing = false, userPaused = false, muted = false, lastTouch = Date.now(), videoStart = 0, endTl = null;
 
   const isOnline = () => online && ytReady;
@@ -98,7 +98,7 @@
   // ---------------------------------------------------------------- video quality cap
   // YouTube chooses the stream quality from the player's size on screen. On a 55" display a full-width player asks
   // for 1440p/4K and buffers on normal Wi-Fi. So each player is rendered at the size of the quality we want
-  // (e.g. 1280×720 pixels) and then scaled up to fill its box. Change videoQuality / idleVideoQuality in config.js.
+  // (e.g. 1280×720 pixels) and then scaled up to fill its box. Change videoQuality in config.js.
   function fitIframe(iframe, box, quality, cover, extra = 1) {
     if (!iframe || !box) return;
     const dpr = devicePixelRatio || 1, iw = Math.round(quality * 16 / 9 / dpr), ih = Math.round(quality / dpr);
@@ -110,7 +110,6 @@
   }
   function fitVideos() {
     try { if (yt && yt.getIframe) fitIframe(yt.getIframe(), $("#stage"), C.videoQuality || 720, false); } catch {}
-    try { if (attract && attract.getIframe) fitIframe(attract.getIframe(), $(".idle-media"), C.idleVideoQuality || 480, true, 1.08); } catch {}
   }
   addEventListener("resize", fitVideos);
 
@@ -123,7 +122,7 @@
   }
   document.addEventListener("pointerdown", e => {
     lastTouch = Date.now();
-    if (REDUCE) return;
+    if (REDUCE || FX.SIMPLE) return;
     FX.field.burst(e.clientX, e.clientY);
     const r = document.createElement("span"); r.className = "ripple";
     r.style.left = e.clientX + "px"; r.style.top = e.clientY + "px"; document.body.appendChild(r);
@@ -159,6 +158,19 @@
     busy = true;
     const from = screen;
     const animate = curtain && !REDUCE && from;
+    if (animate && FX.SIMPLE) {                       // simple mode: old screen fades out, new one fades in
+      const fromEl = screens[from];
+      await gsap.to(fromEl, { autoAlpha: 0, duration: .2, ease: "power1.in" });
+      leave(from, id);
+      prepare && prepare();
+      setScreen(id);
+      enter(id);
+      gsap.set(fromEl, { clearProps: "opacity,visibility" });
+      gsap.fromTo(screens[id], { autoAlpha: 0 }, { autoAlpha: 1, duration: .3, ease: "power1.out", clearProps: "opacity,visibility" });
+      reveal(screens[id], .05);
+      busy = false;
+      return;
+    }
     if (animate && !mode) mode = DEPTH[id] < DEPTH[from] && id !== "idle" ? "slide" : "curtain";
     if (animate && mode === "slide") {
       leave(from, id);
@@ -206,6 +218,7 @@
   // Touching the idle screen: the index opens as a circle growing from the finger.
   async function goShock(x, y) {
     if (busy) return;
+    if (FX.SIMPLE) return go("home", renderHome);
     busy = true;
     renderHome();
     screens.home.classList.add("on");
@@ -229,6 +242,11 @@
   // Masked line reveals, fades, row staggers, self-drawing icons.
   function reveal(root, delay = 0, light = false) {
     if (REDUCE) return;
+    if (FX.SIMPLE) {                                  // one gentle fade-up of the text blocks and the rows on screen
+      const els = [...$$("[data-fade]", root), ...$$("[data-row]", root).filter(r => r.getBoundingClientRect().top < innerHeight)].slice(0, 12);
+      if (els.length) gsap.from(els, { autoAlpha: 0, y: 14, duration: .45, ease: "power2.out", stagger: .03, delay, clearProps: "transform,opacity,visibility" });
+      return;
+    }
     if (light) { $$("[data-scramble]", root).forEach((el, i) => FX.scramble(el, delay + i * .05)); requestAnimationFrame(() => FX.scrollFx(root)); return; }
     $$("[data-split]", root).forEach(el => FX.splitReveal(el, delay + .05));
     $$("[data-scramble]", root).forEach((el, i) => FX.scramble(el, delay + .15 + i * .06));
@@ -268,27 +286,21 @@
       FX.headline(head);
       gsap.from($$("[data-intro]", screens.idle), { y: 30, autoAlpha: 0, duration: 1.2, ease: "out", stagger: .08, delay: .45, clearProps: "transform,opacity,visibility" });
       if (!FX.LITE && !fromIntro) gsap.from(".begin", { scale: .4, rotate: -90, autoAlpha: 0, duration: 1.4, ease: "expo.out", delay: .5, clearProps: "opacity,visibility" });
-      gsap.fromTo(".idle-media", { scale: 1.12 }, { scale: 1, duration: 2.4, ease: "out" });
+      if (!FX.SIMPLE) gsap.fromTo(".idle-media", { scale: 1.12 }, { scale: 1, duration: 2.4, ease: "out" });
       FX.idleIntro(screens.idle);
       clearInterval(cycleTimer); cycleTimer = setInterval(cycleWord, 3000);
     }
-    startAttract();
+    showIdleStill();
     fromIntro = false;
   }
   function stopIdle() {
     clearInterval(cycleTimer); clearInterval(clockTimer); clearInterval(heartbeat);
-    dropAttract();                                        // free the start-screen player's memory while a visitor browses
   }
   // Only one YouTube player exists at a time: each one is a whole embedded page (150-300 MB), too much for a 4 GB standee.
   // A destroyed player takes its <div> with it, so a fresh empty one is put back for the next new YT.Player().
   function freshDiv(id, box, before) {
     const old = document.getElementById(id); if (old) old.remove();
     const d = document.createElement("div"); d.id = id; box.insertBefore(d, before || null); return d;
-  }
-  function dropAttract() {
-    if (!attract) return;
-    try { attract.destroy(); } catch {}
-    attract = null; freshDiv("attractPlayer", $(".idle-media"), $(".idle-media .veil"));
   }
   function dropYt() {
     if (!yt) return;
@@ -315,43 +327,16 @@
   }
   const todayLabel = () => new Date().toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 
-  let attractQueue = null;
-  function attractList() {
-    if (attractQueue) return attractQueue;
-    const max = C.idleMaxMinutes || 20, today = videoOfDay(VIDS);
-    const rest = VIDS.filter(v => !v.attract && !v.course && v.mins <= max && v !== today);
-    for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
-    return (attractQueue = [today, ...VIDS.filter(v => v.attract && v !== today), ...rest].filter(Boolean));
-  }
-  // Watchdog: if the idle video stalls (buffering, blocked autoplay, removed video) for 20 s, move on.
-  let attractState = -1, attractSince = Date.now();
-  setInterval(() => {
-    if (screen !== "idle" || !attract || !attract.getPlayerState) return;
-    const st = attract.getPlayerState();
-    if (st !== attractState) { attractState = st; attractSince = Date.now(); }
-    if (st === YT.PlayerState.PLAYING) return;
-    if (st === YT.PlayerState.PAUSED || st === -1 || st === YT.PlayerState.CUED) { try { attract.mute(); attract.playVideo(); } catch {} }
-    if (Date.now() - attractSince > 20000) { attractSince = Date.now(); attractIdx++; startAttract(); }
-  }, 4000);
-  function startAttract() {
-    const list = attractList();
-    if (!isOnline() || !list.length) { $("#nowPlaying").innerHTML = ""; return; }
-    const v = list[attractIdx % list.length];
-    const daily = v === videoOfDay(VIDS);
-    $("#nowPlaying").innerHTML = `<span class="np-k"><span class="eq"><i></i><i></i><i></i><i></i><i></i></span>${daily ? "Video of the day" : "Now playing"}</span><b>${esc(v.title)}</b>`;
-    if (!REDUCE) FX.scramble($("#nowPlaying b"), .2);
-    if (!attract) {
-      attract = new YT.Player("attractPlayer", {
-        host: "https://www.youtube-nocookie.com", videoId: v.id,
-        playerVars: { autoplay: 1, mute: 1, controls: 0, rel: 0, playsinline: 1, fs: 0, iv_load_policy: 3, disablekb: 1,
-                      cc_load_policy: C.captions ? 1 : 0, hl: "en", origin: location.origin },
-        events: {
-          onReady: e => { e.target.mute(); fitVideos(); if (screen === "idle") e.target.playVideo(); },
-          onStateChange: e => { if (e.data === YT.PlayerState.ENDED) { attractIdx++; if (screen === "idle") startAttract(); } },
-          onError: () => { attractIdx++; if (screen === "idle") setTimeout(startAttract, 1500); },
-        },
-      });
-    } else { attract.mute(); attract.loadVideoById(v.id); }
+  // Start screen background: a still picture of the video of the day (no video playing, so no lag and no Wi-Fi use).
+  const still = $("#idleStill");
+  still.onload = () => { still.style.visibility = ""; };
+  still.onerror = () => { still.style.visibility = "hidden"; };
+  function showIdleStill() {
+    const v = navigator.onLine ? videoOfDay(VIDS) : null;
+    if (!v) { still.style.visibility = "hidden"; $("#nowPlaying").innerHTML = ""; return; }
+    const id = v.thumb || v.id;
+    if (!still.src.includes(`/vi/${id}/`)) still.src = `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;   // small picture: it is blurred anyway
+    $("#nowPlaying").innerHTML = `<span class="np-k">Video of the day</span><b>${esc(v.title)}</b>`;
   }
 
   // ---------------------------------------------------------------- HOME
@@ -400,6 +385,7 @@
   function setLang(l) {
     if (l === lang) return;
     lang = l; moveSegPill();
+    if (FX.SIMPLE) { renderHome(); gsap.fromTo("#index, #feature", { autoAlpha: 0 }, { autoAlpha: 1, duration: .3, ease: "power1.out", clearProps: "opacity,visibility" }); return; }
     const sel = "#index .row, #feature .feature";
     const state = Flip.getState(sel);
     renderHome();
@@ -629,10 +615,11 @@
   function playNext(v, epIndex = 0, dir = 1) {
     hideEnd();
     const parts = ["#stage", "#epbar", "#plScroll"];
+    const shift = FX.SIMPLE ? 0 : 14 * dir;
     gsap.timeline()
-      .to(parts, { xPercent: -14 * dir, autoAlpha: 0, duration: .38, ease: "power2.in", stagger: .04 })
+      .to(parts, { xPercent: -shift, autoAlpha: 0, duration: FX.SIMPLE ? .2 : .38, ease: "power2.in", stagger: FX.SIMPLE ? 0 : .04 })
       .call(() => { preparePlayer(v, epIndex); startPlayback(v); })
-      .fromTo(parts, { xPercent: 14 * dir, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, duration: .65, ease: "out", stagger: .06, clearProps: "transform" })
+      .fromTo(parts, { xPercent: shift, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, duration: FX.SIMPLE ? .35 : .65, ease: "out", stagger: FX.SIMPLE ? 0 : .06, clearProps: "transform" })
       .add(() => reveal(screens.player), "<");
   }
 
@@ -641,7 +628,7 @@
     if (busy || !v) return;
     if (screen === "player") { playNext(v); return; }
     const img = fromBtn && fromBtn.querySelector(".thumb img, .ph img");
-    if (!img || REDUCE) { await go("player", () => preparePlayer(v)); startPlayback(v); return; }
+    if (!img || REDUCE || FX.SIMPLE) { await go("player", () => preparePlayer(v)); startPlayback(v); return; }
     busy = true;
     const r = img.getBoundingClientRect();
     const clone = img.cloneNode(); clone.removeAttribute("loading"); clone.className = "flip-clone";
@@ -748,11 +735,10 @@
   }
   window.onYouTubeIframeAPIReady = () => {
     ytReady = true; online = true;
-    if (screen === "idle") startAttract();
     if (screen === "home") renderHome();
   };
-  addEventListener("online", () => { online = true; loadYT(); if (screen === "home") renderHome(); });
-  addEventListener("offline", () => { online = false; if (screen === "home") renderHome(); });
+  addEventListener("online", () => { online = true; loadYT(); if (screen === "home") renderHome(); if (screen === "idle") showIdleStill(); });
+  addEventListener("offline", () => { online = false; if (screen === "home") renderHome(); if (screen === "idle") showIdleStill(); });
 
   // Reload once a night (3 AM, while idle) to pick up list changes and keep the browser fresh.
   setInterval(() => { const d = new Date(); if (d.getHours() === 3 && d.getMinutes() < 2 && screen === "idle" && performance.now() > 300000) location.reload(); }, 60000);
