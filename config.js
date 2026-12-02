@@ -8,7 +8,6 @@ window.STANDEE_CONFIG = {
   libraryName: "Library",                 // shown under the title on the start screen, e.g. "City Central Library"
   headline: ["Learn how", "machines"],    // big start-screen headline; the line after it cycles through cycleWords
   cycleWords: ["think.", "see.", "speak.", "create.", "learn."],
-  headlineUr: "سیکھیں کہ مشینیں کیسے سوچتی ہیں",   // Urdu line under the idle headline
   idleSeconds: 90,                        // no touch for this long → back to the idle screen
   nextVideoCountdown: 12,                 // seconds before the next video in a chapter starts
   newMonths: 12,                          // videos uploaded within this many months get a NEW tag
@@ -18,17 +17,16 @@ window.STANDEE_CONFIG = {
 };
 
 // Chapters, in this order. icon: spark | network | chip | sparkle | prompt | globe | shield | layers
-// ur = Urdu subtitle shown under the chapter name.
 window.CATEGORIES = [
-  { id: "basics",  icon: "spark",   name: "What is AI?",        ur: "اے آئی کیا ہے؟",            desc: "The big ideas, in plain words." },
-  { id: "how",     icon: "network", name: "How AI Works",       ur: "اے آئی کیسے کام کرتا ہے",    desc: "Neural networks, learning and chatbots, explained simply." },
-  { id: "arch",    icon: "chip",    name: "Inside the Machine", ur: "اے آئی کی اندرونی ساخت",     desc: "The architecture: transformers, attention, backpropagation, diffusion and RAG." },
-  { id: "genai",   icon: "sparkle", name: "Generative AI",      ur: "جنریٹو اے آئی",              desc: "ChatGPT, large language models, AI agents and MCP." },
-  { id: "use",     icon: "prompt",  name: "Using AI Well",      ur: "اے آئی کا درست استعمال",     desc: "Prompting and everyday tools — getting better answers." },
-  { id: "society", icon: "globe",   name: "AI & Our Future",    ur: "اے آئی اور ہمارا مستقبل",    desc: "Talks on work, education, policy and society." },
-  { id: "safety",  icon: "shield",  name: "Deepfakes & Safety", ur: "ڈیپ فیک اور حفاظت",          desc: "Spotting fake media and staying safe online." },
-  { id: "series",  icon: "playlist", name: "Complete Series",  ur: "مکمل ویڈیو سیریز",           desc: "Whole YouTube playlists: follow a course from the first video to the last." },
-  { id: "courses", icon: "layers",  name: "Full Courses",       ur: "مکمل کورسز",                 desc: "University lectures and build-it-yourself courses. Start here, finish at home." },
+  { id: "basics",  icon: "spark",   name: "What is AI?",        desc: "The big ideas, in plain words." },
+  { id: "how",     icon: "network", name: "How AI Works",       desc: "Neural networks, learning and chatbots, explained simply." },
+  { id: "arch",    icon: "chip",    name: "Inside the Machine", desc: "The architecture: transformers, attention, backpropagation, diffusion and RAG." },
+  { id: "genai",   icon: "sparkle", name: "Generative AI",      desc: "ChatGPT, large language models, AI agents and MCP." },
+  { id: "use",     icon: "prompt",  name: "Using AI Well",      desc: "Prompting and everyday tools — getting better answers." },
+  { id: "society", icon: "globe",   name: "AI & Our Future",    desc: "Talks on work, education, policy and society." },
+  { id: "safety",  icon: "shield",  name: "Deepfakes & Safety", desc: "Spotting fake media and staying safe online." },
+  { id: "series",  icon: "playlist", name: "Complete Series",  desc: "Whole YouTube playlists: follow a course from the first video to the last." },
+  { id: "courses", icon: "layers",  name: "Full Courses",       desc: "University lectures and build-it-yourself courses. Start here, finish at home." },
 ];
 
 // Videos stored on this computer, shown when there is no internet.

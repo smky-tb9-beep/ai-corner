@@ -21,7 +21,6 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pad = n => String(n).padStart(2, "0");
-  const UR = { Urdu: "اردو" };
 
   const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const html = document.documentElement;
@@ -81,7 +80,6 @@
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const fmtDate = d => { if (!d) return ""; const [y, m] = d.split("-"); return `${MONTHS[+m - 1]} ${y}`; };
   const isNew = v => v.date && (Date.now() - new Date(v.date + "T00:00:00").getTime()) < (C.newMonths || 12) * 30.44 * 864e5;
-  const langTag = v => UR[v.lang] ? `<span class="tag ur">${UR[v.lang]}</span>` : "";
   const newTag = v => isNew(v) ? `<span class="tag new">New</span>` : "";
   const courseTag = v => v.isPl ? `<span class="tag course">Playlist · ${v.count} videos</span>` : v.course ? `<span class="tag course">Full course</span>` : "";
   const shortCourse = v => v.isPl ? `<span class="tag course">${v.count} videos</span>` : v.course ? `<span class="tag course">Course</span>` : "";
@@ -93,15 +91,14 @@
 
   // ---------------------------------------------------------------- state
   const screens = { idle: $("#idle"), home: $("#home"), chapter: $("#chapter"), player: $("#player") };
-  let screen = null, busy = false, lang = "All";
+  let screen = null, busy = false;
   let chapter = null, items = [], current = null, ep = 0;
   let online = navigator.onLine, ytReady = false, yt = null, ytBooting = false;
   let playing = false, userPaused = false, muted = false, vol = 100, lastTouch = Date.now(), videoStart = 0, endTl = null;
 
   const isOnline = () => online && ytReady;
-  const matchLang = v => lang === "All" || v.lang === lang;
-  const visible = () => isOnline() ? VIDS.filter(matchLang) : [];
-  const LOCAL_CAT = { id: "__local", icon: "disk", name: "Saved on this standee", ur: "اس اسٹینڈی پر محفوظ ویڈیوز", desc: "These videos play even without an internet connection." };
+  const visible = () => isOnline() ? VIDS : [];
+  const LOCAL_CAT = { id: "__local", icon: "disk", name: "Saved on this standee", desc: "These videos play even without an internet connection." };
   const catOf = id => id === "__local" ? LOCAL_CAT : CATS.find(c => c.id === id);
   const chapterItems = id => id === "__local" ? LOCAL.map((v, i) => ({ ...v, id: "__l" + i, local: true })) : visible().filter(v => v.cat === id);
 
@@ -189,7 +186,6 @@
   let wordIdx = 0, cycleTimer = null, clockTimer = null;
   const hl = C.headline && C.headline.length ? C.headline : ["Learn how", "machines"];
   head.innerHTML = hl.map(l => `<span>${esc(l)}</span>`).join("") + `<span class="cyc" id="cycle">${esc(words[0])}</span>`;
-  $("#idleUr").textContent = C.headlineUr || "";
 
   // Thumbnail mosaic: 4 rows of real thumbnails, each row doubled so a -50% CSS drift loops seamlessly.
   // Built once; the 3 AM reload refreshes it. Small 320 px thumbnails, so it is light on Wi-Fi and memory.
@@ -251,65 +247,52 @@
   function showIdleStill() {
     const on = navigator.onLine, v = on ? videoOfDay(VIDS) : null;
     $("#mosaic").classList.toggle("off", !on);
-    $("#nowPlaying").innerHTML = v ? `${thumbImg(v, "maxres")}<span class="today-t"><span class="kicker">Video of the day <span class="ur">آج کی ویڈیو</span></span><b>${esc(v.title)}</b>
+    $("#nowPlaying").innerHTML = v ? `${thumbImg(v, "maxres")}<span class="today-t"><span class="kicker">Video of the day</span><b>${esc(v.title)}</b>
       <span class="meta"><bdi>${esc(v.channel)}</bdi> · ${fmtDur(v.mins)}</span></span>` : "";
   }
 
   // ---------------------------------------------------------------- HOME
-  function moveSegPill(animate = true) {
-    const btn = $(`#seg [data-lang="${lang}"]`);
-    $$("#seg button").forEach(b => { b.classList.toggle("on", b === btn); b.setAttribute("aria-selected", b === btn); });
-    gsap.to(".seg-pill", { x: btn.offsetLeft, width: btn.offsetWidth, duration: animate ? .4 : 0, ease: "power3.out" });
-  }
 
   const SHELF_MAX = 8;
   const cardHtml = (v, catId) => `
     <button class="card" data-vid="${esc(v.id)}" data-cat-of="${esc(catId)}">
-      <span class="thumb">${thumbImg(v, "mq")}<span class="tl">${newTag(v)}${langTag(v)}${shortCourse(v)}</span><span class="dur">${fmtDur(v.mins)}</span></span>
+      <span class="thumb">${thumbImg(v, "mq")}<span class="tl">${newTag(v)}${shortCourse(v)}</span><span class="dur">${fmtDur(v.mins)}</span></span>
       <span class="vt">${esc(v.title)}</span>
       <span class="meta"><bdi>${esc(v.channel)}</bdi></span>
     </button>`;
 
   function renderHome() {
     const on = isOnline();
-    $("#seg").style.visibility = on ? "" : "hidden";
     $("#offline").style.display = on ? "none" : "block";
     const vids = visible();
-    setTxt($("#homeCount"), on ? `${totalVideos(vids).toLocaleString("en")} videos · ${{ All: "English and Urdu", English: "English", Urdu: "Urdu" }[lang]}` : `${LOCAL.length} saved videos`);
+    setTxt($("#homeCount"), on ? `${totalVideos(vids).toLocaleString("en")} videos` : `${LOCAL.length} saved videos`);
 
     const f = videoOfDay(vids);
     $("#feature").innerHTML = f ? `
       <button class="feature" data-fade data-vid="${esc(f.id)}" data-cat-of="${esc(f.cat)}">
         ${thumbImg(f, "maxres")}
-        <span class="badge">Video of the day <span class="ur">آج کی ویڈیو</span></span>
+        <span class="badge">Video of the day</span>
         <span class="f-foot"><span class="h-m">${esc(f.title)}</span>
           <span class="f-row"><span class="watch"><span class="watch-i">${UI.playfill}</span>Watch now</span>
           <span class="meta"><bdi>${esc(f.channel)}</bdi> · ${fmtDur(f.mins)}</span></span></span>
       </button>` : "";
 
-    let chaps = CATS.map(c => { const l = vids.filter(v => v.cat === c.id); return { ...c, list: l, label: countLabel(l) }; });
+    let chaps = CATS.map((c, i) => { const l = vids.filter(v => v.cat === c.id); return { ...c, n: i + 1, list: l, label: countLabel(l) }; });
     if (LOCAL.length || !on) chaps.push({ ...LOCAL_CAT, list: chapterItems("__local"), label: `${LOCAL.length} saved` });
     chaps = chaps.filter(c => c.list.length);
     $("#shelves").innerHTML = chaps.length ? chaps.map(c => `
       <section class="shelf" data-row>
         <button class="shelf-h" data-cat="${esc(c.id)}">
-          <span class="ico">${ICONS[c.icon] || ICONS.spark}</span>
-          <span class="shelf-t"><b>${esc(c.name)}</b><span class="ur">${esc(c.ur || "")}</span></span>
-          <span class="shelf-n">${c.label}<span class="ui">${UI.chev}</span></span>
+          ${c.n ? `<span class="shelf-no" aria-hidden="true">${pad(c.n)}</span>` : `<span class="ico">${ICONS[c.icon] || ICONS.spark}</span>`}
+          <span class="shelf-t"><span class="shelf-k">${c.n ? `Chapter ${c.n} · ` : ""}${c.label}</span><b>${esc(c.name)}</b></span>
+          <span class="shelf-go"><span class="ui">${UI.fwd}</span></span>
         </button>
         <div class="rail">${c.list.slice(0, SHELF_MAX).map(v => cardHtml(v, c.id)).join("")}${c.list.length > SHELF_MAX ? `
           <button class="card more" data-cat="${esc(c.id)}"><span class="thumb"><b><span class="ui">${UI.fwd}</span>See all ${c.list.length}</b></span></button>` : ""}</div>
       </section>`).join("")
       : `<div class="empty">No internet connection, and no videos are saved on this standee yet.<br>Please ask the library staff for help.</div>`;
-    requestAnimationFrame(() => moveSegPill(false));
   }
 
-  function setLang(l) {
-    if (l === lang) return;
-    lang = l; moveSegPill();
-    renderHome();
-    if (!REDUCE) gsap.fromTo("#shelves, #feature", { autoAlpha: 0 }, { autoAlpha: 1, duration: .3, ease: "power1.out", clearProps: "opacity,visibility" });
-  }
 
   // ---------------------------------------------------------------- CHAPTER
   function renderChapter(id) {
@@ -318,17 +301,15 @@
     setTxt($("#chCount"), id === "__local" ? "" : `Chapter ${n + 1} of ${CATS.length}`);
     $("#chIcon").innerHTML = ICONS[c.icon] || ICONS.spark;
     $("#chTitle").textContent = c.name;
-    $("#chUr").textContent = c.ur || "";
     $("#chDesc").textContent = c.desc || "";
     const mins = items.reduce((a, v) => a + (v.mins || 0), 0);
-    const desi = items.filter(v => UR[v.lang]).length;
     const newest = items.map(v => v.date || "").sort().pop();
     const pls = items.filter(v => v.isPl).length;
     $("#chStats").textContent = [pls ? `${pls} playlists · ${totalVideos(items).toLocaleString("en")} videos` : countLabel(items),
-      mins >= 600 ? Math.round(mins / 60) + " hours" : fmtDur(mins), desi ? `${desi} in Urdu` : "", newest ? `latest ${fmtDate(newest)}` : ""]
+      mins >= 600 ? Math.round(mins / 60) + " hours" : fmtDur(mins), newest ? `latest ${fmtDate(newest)}` : ""]
       .filter(Boolean).join("  ·  ");
     $("#chList").innerHTML = items.length ? items.map((v, i) => i === 0 ? featHtml(v) : rowHtml(v, i)).join("")
-      : `<div class="empty">No videos in this chapter for the selected language.</div>`;
+      : `<div class="empty">No videos in this chapter yet.</div>`;
     $("#chScroll").scrollTop = 0;
   }
   const metaLine = v => `<bdi>${esc(v.channel)}</bdi>${v.views ? " · " + fmtViews(v.views) : ""}`;
@@ -338,14 +319,14 @@
       <span class="thumb">${thumbImg(v, "maxres")}<span class="dur">${fmtDur(v.mins)}</span></span>
       <span class="vbody"><span class="vt">${esc(v.title)}</span>
         <span class="meta">${metaLine(v)}</span>
-        <span class="tags">${dateLine(v)}${newTag(v)}${langTag(v)}${courseTag(v)}</span></span>
+        <span class="tags">${dateLine(v)}${newTag(v)}${courseTag(v)}</span></span>
     </button>`;
   const rowHtml = v => `
     <button class="vrow" data-row data-vid="${esc(v.id)}">
       <span class="thumb">${thumbImg(v, "mq")}<span class="dur">${fmtDur(v.mins)}</span></span>
       <span class="vbody"><span class="vt">${esc(v.title)}</span>
         <span class="meta">${metaLine(v)}</span>
-        <span class="tags">${dateLine(v)}${newTag(v)}${langTag(v)}${courseTag(v)}</span></span>
+        <span class="tags">${dateLine(v)}${newTag(v)}${courseTag(v)}</span></span>
     </button>`;
 
   // ---------------------------------------------------------------- PLAYER
@@ -358,8 +339,8 @@
     setTxt($("#pPos"), v.isPl ? `${ep + 1} of ${v.count}` : i >= 0 ? `${i + 1} of ${items.length}` : "");
     $("#pTitle").textContent = v.isPl ? v.eps[ep].title : v.title;
     $("#pMeta").innerHTML = (v.isPl
-      ? [`<bdi>${esc(v.channel)}</bdi>`, fmtDur(Math.max(1, Math.round(v.eps[ep].secs / 60))), `Playlist updated ${fmtDate(v.date)}`, UR[v.lang] ? `<span class="ur">${UR[v.lang]}</span>` : ""]
-      : [`<bdi>${esc(v.channel)}</bdi>`, v.views ? fmtViews(v.views) : "", fmtDur(v.mins), v.date ? "Uploaded " + fmtDate(v.date) : "", UR[v.lang] ? `<span class="ur">${UR[v.lang]}</span>` : ""])
+      ? [`<bdi>${esc(v.channel)}</bdi>`, fmtDur(Math.max(1, Math.round(v.eps[ep].secs / 60))), `Playlist updated ${fmtDate(v.date)}`]
+      : [`<bdi>${esc(v.channel)}</bdi>`, v.views ? fmtViews(v.views) : "", fmtDur(v.mins), v.date ? "Uploaded " + fmtDate(v.date) : ""])
       .filter(Boolean).join('<span class="sep"></span>');
     $("#epbar").style.display = v.isPl ? "" : "none";
     if (v.isPl) {
@@ -600,17 +581,16 @@
   document.addEventListener("click", e => {
     if (e.target.closest("#powerBtn")) { openQuit(); return; }
     if (e.target.closest("#quit")) { if (e.target.closest("#quitNo") || e.target === quitEl) closeQuit(); return; }
-    const t = e.target.closest("[data-cat],[data-vid],[data-lang],[data-act],[data-ep]");
+    const t = e.target.closest("[data-cat],[data-vid],[data-act],[data-ep]");
     if (screen === "idle" && !busy) { if (dragged) return; go("home", renderHome); return; }
     if (!t || busy || dragged) return;   // a swipe along a shelf is not a tap on a video
     if (t.dataset.ep !== undefined) playEp(+t.dataset.ep);
-    else if (t.dataset.lang) setLang(t.dataset.lang);
     else if (t.dataset.cat) goChapter(t.dataset.cat);
     else if (t.dataset.vid) {
       if (t.dataset.catOf) { chapter = t.dataset.catOf; items = chapterItems(chapter); }
       openVideo(items.find(v => v.id === t.dataset.vid));
     } else if (t.dataset.act === "home") go("home", renderHome);
-    else if (t.dataset.act === "idle") { lang = "All"; chapter = null; go("idle"); }
+    else if (t.dataset.act === "idle") { chapter = null; go("idle"); }
     else if (t.dataset.act === "chapter") chapter ? goChapter(chapter) : go("home", renderHome);
     else if (t.dataset.act === "next") { if (current.isPl) playEp(ep + 1); else { const i = items.findIndex(x => x.id === current.id); items[i + 1] && playNext(items[i + 1]); } }
     else if (t.dataset.act === "ep-prev") playEp(ep - 1);
@@ -626,7 +606,7 @@
     // back to the start screen instead of playing the next video.
     // (YouTube's own state can't tell this apart: it briefly reports "paused" while switching videos.)
     if (screen === "player" && Date.now() - videoStart < 30000 && !userPaused) return;
-    if (Date.now() - lastTouch > C.idleSeconds * 1000) { lang = "All"; chapter = null; go("idle"); }
+    if (Date.now() - lastTouch > C.idleSeconds * 1000) { chapter = null; go("idle"); }
   }, 1000);
 
   // ---------------------------------------------------------------- online / offline
