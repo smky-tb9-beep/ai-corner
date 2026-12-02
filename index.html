@@ -5,74 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>AI Learning Corner</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%2322E4FF'/%3E%3Cpath d='M12 4c.6 4.3 3.1 6.8 7.4 7.4-4.3.6-6.8 3.1-7.4 7.4-.6-4.3-3.1-6.8-7.4-7.4C8.9 10.8 11.4 8.3 12 4Z' fill='%2300141A'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23FFB84D'/%3E%3Cg transform='translate(4.8 4.8) scale(.6)' fill='%231F1300'%3E%3Cpath d='M11.3 8.2C8.6 6.6 5.8 6.2 3 7v11.6c2.8-.8 5.6-.4 8.3 1.2ZM12.7 8.2c2.7-1.6 5.5-2 8.3-1.2v11.6c-2.8-.8-5.6-.4-8.3 1.2ZM12 .8c.35 1.9 1.1 2.65 3 3-1.9.35-2.65 1.1-3 3-.35-1.9-1.1-2.65-3-3 1.9-.35 2.65-1.1 3-3Z'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://www.youtube-nocookie.com">
 <link rel="preconnect" href="https://www.youtube.com">
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://www.google.com">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#05080E">
+<meta name="theme-color" content="#0A0B0E">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<canvas id="neural" aria-hidden="true"></canvas>
-
-<!-- ============ INTRO (plays once when the app loads; tap to skip) ============
-     light gathers into an orb, the name appears, then the orb lands on the "Touch to begin" button -->
-<div id="boot" aria-hidden="true">
-  <canvas class="b-canvas"></canvas>
-  <div class="b-bloom"></div>
-  <div class="b-ring"></div>
-  <div class="b-orb"><span class="b-mark" data-mark></span></div>
-  <div class="b-text">
-    <span class="mono b-kicker" data-lib></span>
-    <h1 id="bootTitle"></h1>
-    <span class="b-rule"></span>
-    <p class="ur" id="bootUr"></p>
-  </div>
-  <span class="mono b-skip">Tap to skip</span>
-</div>
 
 <!-- ============ IDLE / ATTRACT ============ -->
 <section id="idle" class="screen" aria-label="Touch to begin">
-  <div class="idle-media"><div class="veil"></div></div>
-  <div class="layer">
-    <div class="topline">
-      <span class="mono sys"><span class="mark" data-mark></span><span data-lib></span></span>
-      <span class="top-r"><span class="mono live"><i></i><span id="clock"></span></span>
-        <button class="power" id="powerBtn" aria-label="Close the app"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button></span>
-    </div>
-    <div class="idle-hero">
-      <h1 class="headline" id="idleHead"></h1>
-      <p class="ur idle-ur" id="idleUr" data-intro></p>
-    </div>
-    <div class="idle-cta">
-      <button class="begin" aria-label="Touch to begin">
-        <span class="pulse"></span><span class="pulse"></span><span class="pulse"></span>
-        <svg class="reticle" viewBox="0 0 100 100" aria-hidden="true">
-          <circle class="r-out" cx="50" cy="50" r="49"/>
-          <circle class="r-arc" cx="50" cy="50" r="41"/>
-          <circle class="r-arc2" cx="50" cy="50" r="41"/>
-        </svg>
-        <span class="core"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-      </button>
-      <p class="cta-label" data-intro><span class="cta-en">Touch to begin</span></p>
-    </div>
-    <div class="idle-foot">
-      <p class="mono now" id="nowPlaying" data-intro></p>
-    </div>
+  <div class="mosaic" id="mosaic" aria-hidden="true"></div>
+  <div class="idle-shade" aria-hidden="true"></div>
+  <header class="idle-top">
+    <span class="brand"><span class="mark" data-mark></span><span class="brand-t"><b data-title></b><span data-lib></span></span></span>
+    <span class="top-r"><span class="clock" id="clock"></span>
+      <button class="power" id="powerBtn" aria-label="Close the app"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button></span>
+  </header>
+  <!-- headline above, the Start button at hand / chest height (middle of the screen), today's video below -->
+  <div class="idle-hero">
+    <h1 class="idle-h" id="idleHead"></h1>
+    <p class="ur idle-ur" id="idleUr" data-fade></p>
+  </div>
+  <span class="begin" role="button" aria-label="Start" data-fade>Start<span class="ui begin-i" data-ui="fwd"></span></span>
+  <div class="idle-foot" data-fade>
+    <p class="idle-stats" id="idleStats"></p>
+    <div class="idle-today" id="nowPlaying"></div>
   </div>
 </section>
 
-<!-- ============ HOME / INDEX ============ -->
+<!-- ============ HOME ============ -->
 <section id="home" class="screen">
   <header class="bar">
-    <div class="brand">
-      <button class="round" data-act="idle" aria-label="Back to start screen"><span class="ui" data-ui="back"></span></button>
-      <span class="mark" data-mark></span>
-    </div>
+    <button class="back" data-act="idle"><span class="ui" data-ui="back"></span><span>Start</span></button>
     <div class="seg" id="seg" role="tablist" aria-label="Language">
       <span class="seg-pill"></span>
       <button data-lang="All">All</button>
@@ -81,20 +51,17 @@
     </div>
   </header>
   <div class="scroller" id="homeScroll">
-    <div class="offline" id="offline"><b>Offline.</b> The internet connection is down, so only videos saved on this standee are available.</div>
-    <div class="home-hero">
-      <span class="mono" data-fade data-scramble id="homeCount"></span>
-      <h2 class="display lg" data-split>Choose a <em>chapter.</em></h2>
-      <p class="lede" data-fade data-lede></p>
-      <p class="ur lede-ur" data-fade data-lede-ur></p>
+    <div class="offline" id="offline"><b>You're offline.</b> Only videos saved on this standee are available.</div>
+    <div class="home-head" data-fade>
+      <h2 class="h-l" data-title></h2>
+      <p class="meta" id="homeCount"></p>
     </div>
     <div id="feature"></div>
-    <div class="index-head" data-fade><span class="mono" data-scramble>Index</span><span class="mono" data-scramble id="chapCount"></span></div>
-    <ol class="index" id="index" data-skew></ol>
-    <div class="home-foot mono" data-fade>
-      <div><b>Captions on</b>Read along in a quiet room</div>
-      <div><b>Scan to continue</b>Every video has a QR code</div>
-      <div><b>Free to use</b>No sign-in needed</div>
+    <div id="shelves"></div>
+    <div class="home-foot" data-fade>
+      <div><span class="ui" data-ui="cc"></span><b>Captions on</b><span>Read along in a quiet room</span></div>
+      <div><span class="ui" data-ui="qr"></span><b>Scan to continue</b><span>Every video has a QR code</span></div>
+      <div><span class="ui" data-ui="free"></span><b>Free to use</b><span>No sign-in needed</span></div>
     </div>
   </div>
 </section>
@@ -102,30 +69,25 @@
 <!-- ============ CHAPTER ============ -->
 <section id="chapter" class="screen">
   <header class="bar">
-    <button class="round" data-act="home" aria-label="Back to index"><span class="ui" data-ui="back"></span></button>
-    <span class="mono crumb">Index &nbsp;/&nbsp; <b id="crumb" data-scramble></b></span>
-    <span class="mono" id="chCount" data-scramble></span>
+    <button class="back" data-act="home"><span class="ui" data-ui="back"></span><span>Home</span></button>
+    <span class="meta" id="chCount"></span>
   </header>
   <div class="scroller" id="chScroll">
-    <div class="ch-hero">
-      <span class="ch-num" id="chNum" aria-hidden="true"></span>
-      <div class="ch-icon" id="chIcon" data-draw></div>
-      <h2 class="display lg" id="chTitle"></h2>
-      <p class="ch-ur ur" id="chUr" data-fade></p>
-      <p class="lede" id="chDesc" data-fade></p>
-      <div class="ch-stats mono" id="chStats" data-fade></div>
+    <div class="ch-hero" data-fade>
+      <div class="ch-icon" id="chIcon"></div>
+      <div class="ch-names"><h2 class="h-l" id="chTitle"></h2><p class="ur ch-ur" id="chUr"></p></div>
+      <p class="ch-desc" id="chDesc"></p>
+      <p class="meta ch-stats" id="chStats"></p>
     </div>
-    <div id="chList" data-skew></div>
+    <div id="chList"></div>
   </div>
 </section>
 
 <!-- ============ PLAYER ============ -->
 <section id="player" class="screen">
-  <div class="ambient" id="ambient" aria-hidden="true"><img alt=""><img alt=""></div>
   <header class="bar">
-    <button class="round" data-act="chapter" aria-label="Back to chapter"><span class="ui" data-ui="back"></span></button>
-    <span class="mono crumb" id="pCrumb" data-scramble></span>
-    <span class="mono" id="pPos" data-scramble></span>
+    <button class="back" data-act="chapter"><span class="ui" data-ui="back"></span><span id="pCrumb"></span></button>
+    <span class="meta" id="pPos"></span>
   </header>
   <div class="stage" id="stage">
     <div id="ytPlayer"></div>
@@ -135,32 +97,38 @@
   </div>
   <div class="progress">
     <div class="pr-hit" id="prHit"><div class="pr-track"><div class="pr-fill" id="prFill"></div><div class="pr-knob" id="prKnob"></div></div></div>
-    <div class="pr-time mono"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+    <div class="pr-time"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
   </div>
   <div class="controls">
     <button class="ctl" id="cRestart"><span class="ui" data-ui="restart"></span>Restart</button>
     <button class="ctl primary" id="cPlay"><span class="ui" id="playIcon"></span><span id="playLabel">Pause</span></button>
     <button class="ctl" id="cMute"><span class="ui" id="muteIcon"></span><span id="muteLabel">Sound</span></button>
   </div>
+  <div class="volume">
+    <button class="round" id="vDown" aria-label="Volume down"><span class="ui" data-ui="minus"></span></button>
+    <div class="vol-hit" id="volHit" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100"><div class="pr-track"><div class="pr-fill" id="volFill"></div></div></div>
+    <span class="vol-n" id="volN"></span>
+    <button class="round" id="vUp" aria-label="Volume up"><span class="ui" data-ui="plus"></span></button>
+  </div>
   <div class="epbar" id="epbar">
     <button class="round" data-act="ep-prev" id="epPrev" aria-label="Previous video"><span class="ui" data-ui="back"></span></button>
-    <div class="ep-mid"><span class="mono" id="epPos" data-scramble></span><span class="ep-name" id="epName"></span></div>
+    <div class="ep-mid"><span class="meta" id="epPos"></span><span class="ep-name" id="epName"></span></div>
     <button class="round" data-act="ep-next" id="epNext" aria-label="Next video"><span class="ui" data-ui="fwd"></span></button>
   </div>
   <div class="scroller pl-body" id="plScroll">
-    <h1 class="display md" id="pTitle" data-split></h1>
-    <div class="pmeta mono" id="pMeta" data-fade></div>
+    <h1 class="h-m" id="pTitle" data-fade></h1>
+    <div class="meta pmeta" id="pMeta" data-fade></div>
     <div class="takehome" data-fade id="takehome">
       <div class="qr" id="qr"></div>
-      <div><span class="mono" id="thKicker">Take it home</span><h3 class="display sm" id="thH"></h3><p id="thP"></p></div>
+      <div><span class="kicker" id="thKicker">Take it home</span><h3 class="h-s" id="thH"></h3><p id="thP"></p></div>
     </div>
-    <div class="upnext-h mono" data-fade><span id="upLabel">Up next</span><span id="upCount"></span></div>
-    <div id="upnext" data-skew></div>
+    <div class="sec-h" data-fade><span id="upLabel">Up next</span><span class="meta" id="upCount"></span></div>
+    <div id="upnext"></div>
   </div>
   <div class="endsheet" id="endsheet">
     <div class="es-top">
       <div class="countdown"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="cdRing" cx="50" cy="50" r="46"/></svg><span id="cdNum"></span></div>
-      <div><span class="mono" id="esKicker">Up next</span><h3 class="display sm" id="esTitle"></h3></div>
+      <div><span class="kicker" id="esKicker">Up next</span><h3 class="h-s" id="esTitle"></h3></div>
     </div>
     <div class="es-actions">
       <button class="ctl" data-act="chapter"><span class="ui" data-ui="back"></span>Chapter</button>
@@ -169,12 +137,10 @@
   </div>
 </section>
 
-<div class="curtain" aria-hidden="true"></div>
-<div class="grain" aria-hidden="true"></div>
 <div class="quit" id="quit" role="dialog" aria-modal="true" aria-labelledby="quitH">
   <div class="quit-card">
-    <span class="mono">Library staff</span>
-    <h3 class="display sm" id="quitH">Close the <em>app?</em></h3>
+    <span class="kicker">Library staff</span>
+    <h3 class="h-s" id="quitH">Close the app?</h3>
     <p>The standee stops until someone starts it again with “Start Standee”.</p>
     <div class="quit-actions">
       <button class="ctl" id="quitNo">Cancel</button>
@@ -188,14 +154,8 @@
 <script src="playlists.js"></script>
 <script src="videos.js"></script>
 <script src="lib/gsap.min.js"></script>
-<script src="lib/SplitText.min.js"></script>
-<script src="lib/CustomEase.min.js"></script>
-<script src="lib/ScrollTrigger.min.js"></script>
-<script src="lib/ScrambleTextPlugin.min.js"></script>
-<script src="lib/Flip.min.js"></script>
 <script src="lib/qrcode.min.js"></script>
 <script src="js/sfx.js"></script>
-<script src="js/fx.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

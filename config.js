@@ -2,23 +2,17 @@
 
 window.STANDEE_CONFIG = {
   title: "AI Learning Corner",
-  titleUr: "اے آئی لرننگ کارنر",          // shown under the title in the start-up intro
-  theme: "cyan",                          // colour: "cyan" | "lime" | "violet" | "blue" | "orange" (the original look)
-  intro: true,                            // play the futuristic start-up intro when the standee starts (false = skip it)
-  sounds: true,                           // intro sound + soft clicks when buttons and videos are touched (false = silent)
+  theme: "amber",                         // accent colour: "amber" (warm gold) | "cyan" | "lime" | "violet" | "blue" | "orange"
+  sounds: true,                           // soft clicks when buttons and videos are touched (false = silent)
   soundVolume: 0.35,                      // 0 (silent) to 1 (loudest). Video sound is separate.
-  libraryName: "Library",                 // e.g. "City Central Library"
-  headline: ["Learn how", "machines"],    // big idle-screen headline; the last word cycles through cycleWords
+  libraryName: "Library",                 // shown under the title on the start screen, e.g. "City Central Library"
+  headline: ["Learn how", "machines"],    // big start-screen headline; the line after it cycles through cycleWords
   cycleWords: ["think.", "see.", "speak.", "create.", "learn."],
   headlineUr: "سیکھیں کہ مشینیں کیسے سوچتی ہیں",   // Urdu line under the idle headline
-  lede: "Short videos and full courses on artificial intelligence, chosen from the best of YouTube.",
-  ledeUr: "مصنوعی ذہانت پر مختصر ویڈیوز اور مکمل کورسز",
   idleSeconds: 90,                        // no touch for this long → back to the idle screen
   nextVideoCountdown: 12,                 // seconds before the next video in a chapter starts
   newMonths: 12,                          // videos uploaded within this many months get a NEW tag
-  motion: "simple",                       // "simple" = calm, smooth fades (best for the standee); "rich" = the original showy animations
-  effects: "auto",                       // "auto" = picks the best level for this screen and steps down if it lags;
-                                          // or force "full" (everything), "balanced" (no blur/glow, lighter network) or "lite" (no network, no 3D)
+  effects: "auto",                        // "auto" = the start screen's thumbnail wall drifts slowly; "lite" = it stands still
   videoQuality: 720,                      // stream quality asked from YouTube for the player: 480, 720 or 1080 (720 = sharp + light on Wi-Fi)
   captions: true,                         // always show captions (the library is a quiet zone)
 };
