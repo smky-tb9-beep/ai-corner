@@ -251,8 +251,8 @@
   function showIdleStill() {
     const on = navigator.onLine, v = on ? videoOfDay(VIDS) : null;
     $("#mosaic").classList.toggle("off", !on);
-    $("#idleStats").textContent = on ? `${totalVideos(VIDS).toLocaleString("en")} videos in English and Urdu · ${CATS.length} chapters` : "";
-    $("#nowPlaying").innerHTML = v ? `${thumbImg(v, "mq")}<span><span class="kicker">Video of the day</span><b>${esc(v.title)}</b></span>` : "";
+    $("#nowPlaying").innerHTML = v ? `${thumbImg(v, "maxres")}<span class="today-t"><span class="kicker">Video of the day <span class="ur">آج کی ویڈیو</span></span><b>${esc(v.title)}</b>
+      <span class="meta"><bdi>${esc(v.channel)}</bdi> · ${fmtDur(v.mins)}</span></span>` : "";
   }
 
   // ---------------------------------------------------------------- HOME

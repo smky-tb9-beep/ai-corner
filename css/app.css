@@ -1,6 +1,6 @@
 /* AI Learning Corner — kiosk styles ("calm premium"). Portrait 1080×1920 first; --u = 1% of the app width.
    Performance rules for the standee: no backdrop-filter, no blur/glow filters, no looping animation except the
-   idle mosaic (a plain transform, paused when the start screen is hidden). */
+   idle mosaic and the Start seal's rim (plain transforms, paused when the start screen is hidden or under .still). */
 
 /* Colour themes: pick one with `theme:` in config.js. Written as "R G B" so any transparency works. */
 :root, :root[data-theme="amber"] { --accent-rgb: 255 184 77; --accent-ink: #1F1300; }
@@ -105,27 +105,39 @@ p, h1, h2, h3 { margin: 0; }
 .power:active { color: var(--paper); }
 /* The Start button sits just below the middle of the screen (54–64% down): on a portrait standee that is hand / chest
    height for adults and still reachable for children. Headline above it, today's video below it. */
-.idle-hero { position: absolute; z-index: 2; left: var(--pad); right: var(--pad); bottom: calc(46% + 7 * var(--u)); }   /* sits just above the button */
+/* Below the thumbnail wall: headline + round Start seal side by side, then today's video as a big card filling the
+   rest of the screen down to the bottom edge (no dead space on a tall portrait standee). */
+.idle-main { position: absolute; z-index: 2; left: var(--pad); right: var(--pad); top: 25%; bottom: calc(7 * var(--u));
+  display: flex; flex-direction: column; justify-content: space-between; gap: calc(6 * var(--u)); }
+.idle-hero { display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: calc(3 * var(--u)); }
 .idle-h { font-size: calc(12 * var(--u)); font-weight: 600; line-height: .98; letter-spacing: -.05em; }
 .idle-h span { display: block; }
 .idle-h .cyc { color: var(--accent); }
-.idle-ur { font-size: calc(4.2 * var(--u)); color: var(--paper); margin-top: calc(2.6 * var(--u)); opacity: .9; }
-.begin { position: absolute; z-index: 2; top: 54%; left: var(--pad); right: var(--pad); height: calc(18 * var(--u));
-  display: flex; align-items: center; justify-content: center; gap: calc(3.4 * var(--u)); border-radius: 999px;
-  background: var(--accent); color: var(--accent-ink); font-size: calc(6 * var(--u)); font-weight: 600; letter-spacing: -.02em;
-  box-shadow: 0 calc(2 * var(--u)) calc(8 * var(--u)) rgb(0 0 0 / .45); transition: transform .15s var(--ease); }
-.begin-i { width: calc(10 * var(--u)); height: calc(10 * var(--u)); border-radius: 50%; background: var(--accent-ink); color: var(--accent); }
-.begin-i svg { width: 46%; height: 46%; stroke-width: 2.4; animation: nudge 2.4s var(--ease) infinite; }
+.idle-ur { grid-column: 1 / -1; font-size: calc(4.2 * var(--u)); color: var(--paper); margin-top: calc(2.6 * var(--u)); opacity: .9; }
+
+/* Start seal: rotating "TOUCH TO START" rim around an accent core. Only the rim turns (one transform), paused off-screen. */
+.orb { position: relative; width: calc(30 * var(--u)); height: calc(30 * var(--u)); border-radius: 50%; flex: none; margin-bottom: calc(-1 * var(--u));
+  background: radial-gradient(circle, rgb(var(--accent-rgb) / .16) 0 48%, var(--s1) 49%); border: 1px solid rgb(var(--accent-rgb) / .35);
+  box-shadow: 0 calc(2 * var(--u)) calc(8 * var(--u)) rgb(0 0 0 / .5); transition: transform .15s var(--ease); }
+.orb-ring { position: absolute; inset: 0; width: 100%; height: 100%; animation: spin 18s linear infinite; }
+.orb-ring text { fill: var(--accent); font-size: 8.6px; font-weight: 700; letter-spacing: .5px; }
+.orb-core { position: absolute; inset: 27%; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center;
+  box-shadow: 0 0 0 calc(1.4 * var(--u)) rgb(var(--accent-rgb) / .18); }
+.orb-core .ui { width: 44%; height: 44%; }
+.orb-core .ui svg { stroke-width: 2.6; animation: nudge 2.4s var(--ease) infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 @keyframes nudge { 0%, 60%, 100% { transform: translateX(0); } 30% { transform: translateX(18%); } }
-#idle:not(.on) .begin-i svg, .still .begin-i svg { animation: none; }
-#idle:active .begin { transform: scale(.98); }
-.idle-foot { position: absolute; z-index: 2; left: var(--pad); right: var(--pad); top: calc(54% + 26 * var(--u)); }
-.idle-stats { font-size: calc(2.9 * var(--u)); color: var(--mute); text-align: center; }
-.idle-today { display: grid; grid-template-columns: calc(30 * var(--u)) 1fr; gap: calc(3.4 * var(--u)); align-items: center;
-  margin-top: calc(5 * var(--u)); padding: calc(2.4 * var(--u)); border-radius: calc(3 * var(--u)); background: var(--s1); }
-.idle-today img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: calc(1.6 * var(--u)); }
+#idle:not(.on) .orb-ring, .still .orb-ring, #idle:not(.on) .orb-core svg, .still .orb-core svg { animation: none; }
+#idle:active .orb { transform: scale(.95); }
+
+/* Video of the day: full-width card pinned to the bottom */
+.idle-today { position: relative; display: block; border-radius: calc(3 * var(--u)); overflow: hidden; background: var(--s1); }
+.idle-today img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.idle-today .thumb-local { aspect-ratio: 16 / 9; height: auto; }
+.today-t { display: flex; flex-direction: column; gap: calc(.8 * var(--u)); padding: calc(3.4 * var(--u)) calc(4 * var(--u)) calc(4 * var(--u)); }
+.today-t .kicker .ur { color: var(--mute); font-weight: 400; margin-left: calc(1 * var(--u)); }
 .idle-today b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-  margin-top: calc(.6 * var(--u)); font-size: calc(3.1 * var(--u)); font-weight: 500; line-height: 1.3; }
+  font-size: calc(4.4 * var(--u)); font-weight: 600; line-height: 1.18; letter-spacing: -.02em; }
 .idle-today:empty { display: none; }
 
 /* ---------- home ---------- */
@@ -310,4 +322,4 @@ p, h1, h2, h3 { margin: 0; }
 .ctl.hold i { position: absolute; inset: 0; background: rgb(0 0 0 / .25); transform: scaleX(0); transform-origin: 0 50%; }
 .ctl.hold span { position: relative; }
 
-@media (prefers-reduced-motion: reduce) { .m-row, .begin-i svg { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .m-row, .orb-ring, .orb-core svg { animation: none; } }

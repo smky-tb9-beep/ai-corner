@@ -28,14 +28,18 @@
       <button class="power" id="powerBtn" aria-label="Close the app"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button></span>
   </header>
   <!-- headline above, the Start button at hand / chest height (middle of the screen), today's video below -->
-  <div class="idle-hero">
-    <h1 class="idle-h" id="idleHead"></h1>
-    <p class="ur idle-ur" id="idleUr" data-fade></p>
-  </div>
-  <span class="begin" role="button" aria-label="Start" data-fade>Start<span class="ui begin-i" data-ui="fwd"></span></span>
-  <div class="idle-foot" data-fade>
-    <p class="idle-stats" id="idleStats"></p>
-    <div class="idle-today" id="nowPlaying"></div>
+  <div class="idle-main">
+    <div class="idle-hero">
+      <h1 class="idle-h" id="idleHead"></h1>
+      <!-- Start: a round seal beside the headline, its rim reading TOUCH TO START (the whole screen is tappable) -->
+      <span class="orb" role="button" aria-label="Start" data-fade>
+        <svg class="orb-ring" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="orbPath" d="M50 50m-39 0a39 39 0 1 1 78 0a39 39 0 1 1-78 0"/></defs>
+          <text><textPath href="#orbPath" textLength="243" lengthAdjust="spacing">TOUCH TO START ✦ TOUCH TO START ✦</textPath></text></svg>
+        <span class="orb-core"><span class="ui" data-ui="fwd"></span></span>
+      </span>
+      <p class="ur idle-ur" id="idleUr" data-fade></p>
+    </div>
+    <div class="idle-today" id="nowPlaying" data-fade></div>
   </div>
 </section>
 
